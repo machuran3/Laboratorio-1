@@ -12,6 +12,7 @@ import {
 	UpdateTodo,
 	CreateTodoDto,
 	GetTodoByIdDto,
+	GetTodosFilterDto,
 	UpdateTodoDto,
 	GetTodos,
 	type TodoEntity,
@@ -30,6 +31,7 @@ interface RequestBody {
 interface RequestQuery {
 	page: string;
 	limit: string;
+	completed?: string;
 }
 
 export class TodoController {
@@ -41,10 +43,11 @@ export class TodoController {
 		res: Response<SuccessResponse<PaginationResponseEntity<TodoEntity[]>>>,
 		next: NextFunction
 	): void => {
-		const { page = ONE, limit = TEN } = req.query;
+		const { page = ONE, limit = TEN, completed } = req.query;
 		const paginationDto = PaginationDto.create({ page: +page, limit: +limit });
+		const { completed: completedFilter } = GetTodosFilterDto.create({ completed });
 		new GetTodos(this.repository)
-			.execute(paginationDto)
+			.execute(paginationDto, completedFilter)
 			.then((result) => res.json({ data: result }))
 			.catch((error) => {
 				next(error);

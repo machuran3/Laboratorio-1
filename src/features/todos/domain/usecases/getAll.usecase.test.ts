@@ -47,4 +47,23 @@ describe('tests in getAll.usecase.ts', () => {
 
 		await expect(getTodosUseCase.execute(paginationDto)).rejects.toThrow(errorMessage);
 	});
+
+	test('should pass completed filter to repository.getAll when provided', async () => {
+		const paginationDto = PaginationDto.create({ page: 1, limit: 10 });
+		const paginationResult = {
+			results: [new TodoEntity(1, 'Completed Todo', true)],
+			currentPage: 1,
+			nextPage: null,
+			prevPage: null,
+			total: 1,
+			totalPages: 1
+		};
+
+		repository.getAll.mockResolvedValue(paginationResult);
+
+		const result = await getTodosUseCase.execute(paginationDto, true);
+
+		expect(repository.getAll).toHaveBeenCalledWith(paginationDto, true);
+		expect(result).toBe(paginationResult);
+	});
 });

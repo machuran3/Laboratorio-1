@@ -62,4 +62,13 @@ describe('tests in local.datasource.impl.ts', () => {
 		const deletedTodo = await todoDatasource.delete(getByIdDto);
 		expect(deletedTodo).toEqual(todo);
 	});
+
+	test('should filter TODOs by completed status using strategy', async () => {
+		const paginationDto = PaginationDto.create({ page: 1, limit: 10 });
+		const completedTodos = await todoDatasource.getAll(paginationDto, true);
+		const pendingTodos = await todoDatasource.getAll(paginationDto, false);
+
+		expect(completedTodos.results.every((t) => t.isCompleted)).toBe(true);
+		expect(pendingTodos.results.every((t) => !t.isCompleted)).toBe(true);
+	});
 });

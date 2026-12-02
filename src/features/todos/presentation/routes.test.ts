@@ -179,6 +179,38 @@ describe('tests in routes', () => {
 			});
 	});
 
+	test('should return only completed TODOs when /todos?completed=true', async () => {
+		await request(testServer.app)
+			.get(`${url}?completed=true`)
+			.expect(HttpCode.OK)
+			.expect('Content-Type', /json/)
+			.then(({ body }: { body: SuccessResponse<PaginationResponseEntity<TodoEntity[]>> }) => {
+				expect(body.data?.total).toBe(1);
+				expect(body.data?.results).toEqual([{ id: 1, isCompleted: true, text: 'First TODO...' }]);
+			});
+	});
+
+	test('should return only pending TODOs when /todos?completed=false', async () => {
+		await request(testServer.app)
+			.get(`${url}?completed=false`)
+			.expect(HttpCode.OK)
+			.expect('Content-Type', /json/)
+			.then(({ body }: { body: SuccessResponse<PaginationResponseEntity<TodoEntity[]>> }) => {
+				expect(body.data?.total).toBe(2);
+				expect(body.data?.results.every((todo) => !todo.isCompleted)).toBe(true);
+			});
+	});
+
+	test('should return 400 BAD_REQUEST when /todos?completed=invalid', async () => {
+		await request(testServer.app)
+			.get(`${url}?completed=invalid`)
+			.expect(HttpCode.BAD_REQUEST)
+			.expect('Content-Type', /json/)
+			.then(({ body }: { body: ErrorResponse }) => {
+				expect(body.message).toEqual('Error validating todos filter');
+			});
+	});
+
 	test('should delete a TODO /todos/1', async () => {
 		const expectedResponse = {
 			data: {

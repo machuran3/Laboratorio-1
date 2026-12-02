@@ -18,7 +18,10 @@ export class TodoRepositoryImpl implements TodoRepository {
 		return await this.datasource.create(createDto);
 	}
 
-	async getAll(pagination: PaginationDto): Promise<PaginationResponseEntity<TodoEntity[]>> {
+	async getAll(pagination: PaginationDto, completed?: boolean): Promise<PaginationResponseEntity<TodoEntity[]>> {
+		if (completed !== undefined) {
+			return await this.datasource.getAll(pagination, completed);
+		}
 		return await this.datasource.getAll(pagination);
 	}
 
