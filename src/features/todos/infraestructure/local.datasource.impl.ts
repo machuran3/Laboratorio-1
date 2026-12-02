@@ -4,6 +4,7 @@ import { ONE, ZERO, AppError } from '../../../core';
 import { type PaginationDto, type PaginationResponseEntity } from '../../shared';
 import {
 	TodoEntity,
+	TodoFilterStrategyFactory,
 	type CreateTodoDto,
 	type GetTodoByIdDto,
 	type UpdateTodoDto,
@@ -24,18 +25,19 @@ const TODOS_MOCK = [
 ];
 
 export class TodoDatasourceImpl implements TodoDatasource {
-	public async getAll(pagination: PaginationDto): Promise<PaginationResponseEntity<TodoEntity[]>> {
+	public async getAll(pagination: PaginationDto, completed?: boolean): Promise<PaginationResponseEntity<TodoEntity[]>> {
 		const { page, limit } = pagination;
 
-		const todos = TODOS_MOCK;
-		const total = TODOS_MOCK.length;
+		const filterStrategy = TodoFilterStrategyFactory.create(completed);
+		const todos = filterStrategy.filter(TODOS_MOCK.map((todo) => TodoEntity.fromJson(todo)));
+		const total = todos.length;
 
 		const totalPages = Math.ceil(total / limit);
 		const nextPage = page < totalPages ? page + ONE : null;
 		const prevPage = page > ONE ? page - ONE : null;
 
 		return {
-			results: todos.slice((page - ONE) * limit, page * limit).map((todo) => TodoEntity.fromJson(todo)),
+			results: todos.slice((page - ONE) * limit, page * limit),
 			currentPage: page,
 			nextPage,
 			prevPage,
